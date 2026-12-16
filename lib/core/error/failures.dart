@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// What repositories return on the Left side of Either<Failure, T>.
+/// What repositories return on the Left side of `Either<Failure, T>`.
 /// The UI only ever sees these, never a raw DioException.
 sealed class Failure extends Equatable {
   const Failure(this.message);

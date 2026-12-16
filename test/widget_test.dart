@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:pokedex/app.dart';
 import 'package:pokedex/core/di/injection.dart';
+import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
+import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
+
+class _EmptyPokemonListRepository implements PokemonListRepository {
+  @override
+  Future<Either<Failure, PokemonPage>> getPage({
+    required int offset,
+    required int limit,
+  }) async => const Right(PokemonPage(items: [], hasMore: false));
+}
 
 Finder _appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
 void main() {
-  setUp(configureDependencies);
+  setUp(() async {
+    await configureDependencies();
+    sl
+      ..unregister<PokemonListRepository>()
+      ..registerLazySingleton<PokemonListRepository>(
+        _EmptyPokemonListRepository.new,
+      );
+  });
   tearDown(() => sl.reset());
 
   testWidgets('starts on the Pokédex tab with four destinations', (
@@ -18,6 +37,7 @@ void main() {
 
     expect(find.byType(NavigationDestination), findsNWidgets(4));
     expect(_appBarTitle('Pokédex'), findsOneWidget);
+    expect(find.text('No Pokémon found.'), findsOneWidget);
   });
 
   testWidgets('switches tab when a destination is tapped', (tester) async {

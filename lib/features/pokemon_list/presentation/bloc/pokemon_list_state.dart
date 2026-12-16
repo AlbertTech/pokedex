@@ -1,0 +1,35 @@
+part of 'pokemon_list_bloc.dart';
+
+enum PokemonListStatus { initial, loading, success, failure }
+
+class PokemonListState extends Equatable {
+  const PokemonListState({
+    this.status = PokemonListStatus.initial,
+    this.items = const [],
+    this.hasMore = true,
+    this.failure,
+  });
+
+  final PokemonListStatus status;
+  final List<PokemonSummary> items;
+  final bool hasMore;
+  final Failure? failure;
+
+  /// [failure] is not carried over: it is cleared unless passed again.
+  PokemonListState copyWith({
+    PokemonListStatus? status,
+    List<PokemonSummary>? items,
+    bool? hasMore,
+    Failure? failure,
+  }) {
+    return PokemonListState(
+      status: status ?? this.status,
+      items: items ?? this.items,
+      hasMore: hasMore ?? this.hasMore,
+      failure: failure,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, items, hasMore, failure];
+}

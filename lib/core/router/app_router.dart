@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/router/app_shell.dart';
 import 'package:pokedex/core/widgets/placeholder_page.dart';
+import 'package:pokedex/features/pokemon_list/presentation/pages/pokemon_list_page.dart';
 
 abstract final class AppRouter {
   static GoRouter create() {
@@ -19,11 +20,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.pokedex,
-                  builder: (context, state) => const PlaceholderPage(
-                    title: 'Pokédex',
-                    icon: Icons.catching_pokemon,
-                    comingIn: 'Pokémon list: Phase 2',
-                  ),
+                  builder: (context, state) => const PokemonListPage(),
                 ),
               ],
             ),
