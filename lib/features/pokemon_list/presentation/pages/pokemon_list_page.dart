@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pokedex/core/di/injection.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pokedex/core/di/service_locator.dart';
+import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/widgets/empty_view.dart';
 import 'package:pokedex/core/widgets/error_view.dart';
 import 'package:pokedex/features/pokemon_list/presentation/bloc/pokemon_list_bloc.dart';
@@ -101,8 +103,16 @@ class _PokemonListViewState extends State<PokemonListView> {
                           childAspectRatio: 0.78,
                         ),
                     itemCount: state.items.length,
-                    itemBuilder: (context, index) =>
-                        PokemonCard(pokemon: state.items[index]),
+                    itemBuilder: (context, index) {
+                      final pokemon = state.items[index];
+                      return PokemonCard(
+                        pokemon: pokemon,
+                        onTap: () => context.push(
+                          AppRoutes.pokemonDetail(pokemon.id),
+                          extra: pokemon,
+                        ),
+                      );
+                    },
                   ),
                 ),
                 SliverToBoxAdapter(child: _ListFooter(state: state)),

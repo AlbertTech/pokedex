@@ -1,3 +1,5 @@
+import 'package:pokedex/core/utils/resource_url.dart';
+
 /// Raw response of GET /pokemon?offset=&limit=
 class PokemonPageModel {
   const PokemonPageModel({
@@ -35,9 +37,6 @@ class NamedResourceModel {
   final String name;
   final String url;
 
-  /// The list endpoint has no id field, so read it from the URL:
-  /// https://pokeapi.co/api/v2/pokemon/25/ -> 25
-  int get id => int.parse(
-    Uri.parse(url).pathSegments.where((segment) => segment.isNotEmpty).last,
-  );
+  /// The list endpoint has no id field, so read it from the URL.
+  int get id => idFromResourceUrl(url);
 }

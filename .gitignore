@@ -46,3 +46,4 @@ app.*.map.json
  
 # Local helper scripts 
 *.bat
+*_log.txt

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/error/dio_error_mapper.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/data/datasources/pokemon_remote_data_source.dart';
@@ -28,6 +29,7 @@ class PokemonListRepositoryImpl implements PokemonListRepository {
             id: result.id,
             name: result.name,
             types: await _typesOrEmpty(result.id),
+            imageUrl: ApiConstants.artworkUrl(result.id),
           ),
         ),
       );

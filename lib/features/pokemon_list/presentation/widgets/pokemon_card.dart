@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:pokedex/core/theme/pokemon_type_colors.dart';
+import 'package:pokedex/core/widgets/type_chip.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
-import 'package:pokedex/features/pokemon_list/presentation/widgets/type_chip.dart';
 
 class PokemonCard extends StatelessWidget {
   const PokemonCard({required this.pokemon, this.onTap, super.key});
@@ -31,14 +31,19 @@ class PokemonCard extends StatelessWidget {
               Text(pokemon.displayNumber, style: theme.textTheme.labelMedium),
               Expanded(
                 child: Center(
-                  child: CachedNetworkImage(
-                    imageUrl: pokemon.imageUrl,
-                    fit: BoxFit.contain,
-                    // Decode at card size, not the 475px source.
-                    memCacheWidth: 300,
-                    placeholder: (_, _) => const SizedBox.shrink(),
-                    errorWidget: (_, _, _) =>
-                        const Icon(Icons.catching_pokemon, size: 48),
+                  // Same tag as the detail page: Flutter animates the image
+                  // from the card to the detail header.
+                  child: Hero(
+                    tag: 'pokemon-artwork-${pokemon.id}',
+                    child: CachedNetworkImage(
+                      imageUrl: pokemon.imageUrl,
+                      fit: BoxFit.contain,
+                      // Decode at card size, not the 475px source.
+                      memCacheWidth: 300,
+                      placeholder: (_, _) => const SizedBox.shrink(),
+                      errorWidget: (_, _, _) =>
+                          const Icon(Icons.catching_pokemon, size: 48),
+                    ),
                   ),
                 ),
               ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:pokedex/app.dart';
-import 'package:pokedex/core/di/injection.dart';
+import 'package:pokedex/app/app.dart';
+import 'package:pokedex/app/di/injection.dart';
+import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';

@@ -17,11 +17,13 @@ void main() {
     id: 1,
     name: 'bulbasaur',
     types: ['grass', 'poison'],
+    imageUrl: 'https://example.com/1.png',
   );
   const ivysaur = PokemonSummary(
     id: 2,
     name: 'ivysaur',
     types: ['grass', 'poison'],
+    imageUrl: 'https://example.com/2.png',
   );
 
   void stubPage(int offset, Either<Failure, PokemonPage> result) {

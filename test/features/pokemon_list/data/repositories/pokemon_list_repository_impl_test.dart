@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex/features/pokemon_list/data/models/pokemon_page_model.dart';
@@ -53,15 +54,21 @@ void main() {
 
     expect(
       result,
-      const Right<Failure, PokemonPage>(
+      Right<Failure, PokemonPage>(
         PokemonPage(
           items: [
             PokemonSummary(
               id: 1,
               name: 'bulbasaur',
-              types: ['grass', 'poison'],
+              types: const ['grass', 'poison'],
+              imageUrl: ApiConstants.artworkUrl(1),
             ),
-            PokemonSummary(id: 4, name: 'charmander', types: ['fire']),
+            PokemonSummary(
+              id: 4,
+              name: 'charmander',
+              types: const ['fire'],
+              imageUrl: ApiConstants.artworkUrl(4),
+            ),
           ],
           hasMore: true,
         ),
