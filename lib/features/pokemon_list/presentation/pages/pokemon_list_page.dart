@@ -7,6 +7,7 @@ import 'package:pokedex/core/widgets/empty_view.dart';
 import 'package:pokedex/core/widgets/error_view.dart';
 import 'package:pokedex/features/pokemon_list/presentation/bloc/pokemon_list_bloc.dart';
 import 'package:pokedex/features/pokemon_list/presentation/widgets/pokemon_card.dart';
+import 'package:pokedex/features/pokemon_list/presentation/widgets/pokemon_search_header.dart';
 
 class PokemonListPage extends StatelessWidget {
   const PokemonListPage({super.key});
@@ -32,7 +33,9 @@ class _PokemonListViewState extends State<PokemonListView> {
   /// so the user rarely sees the spinner.
   static const _loadMoreThreshold = 600.0;
 
-  final _scrollController = ScrollController();
+  // A new search builds a new list, which should start at the top
+  // instead of restoring the old list's scroll position.
+  final _scrollController = ScrollController(keepScrollOffset: false);
 
   @override
   void initState() {
@@ -70,57 +73,68 @@ class _PokemonListViewState extends State<PokemonListView> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Pokédex')),
-      body: BlocBuilder<PokemonListBloc, PokemonListState>(
-        builder: (context, state) {
-          if (state.items.isEmpty) {
-            return switch (state.status) {
-              PokemonListStatus.failure => ErrorView(
-                message: state.failure?.message ?? 'Something went wrong.',
-                onRetry: () => context.read<PokemonListBloc>().add(
-                  const PokemonListStarted(),
-                ),
-              ),
-              PokemonListStatus.success => const EmptyView(
-                message: 'No Pokémon found.',
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            };
-          }
-
-          return RefreshIndicator(
-            onRefresh: _onRefresh,
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                SliverPadding(
-                  padding: const EdgeInsets.all(12),
-                  sliver: SliverGrid.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 220,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.78,
-                        ),
-                    itemCount: state.items.length,
-                    itemBuilder: (context, index) {
-                      final pokemon = state.items[index];
-                      return PokemonCard(
-                        pokemon: pokemon,
-                        onTap: () => context.push(
-                          AppRoutes.pokemonDetail(pokemon.id),
-                          extra: pokemon,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                SliverToBoxAdapter(child: _ListFooter(state: state)),
-              ],
-            ),
-          );
-        },
+      body: Column(
+        children: [
+          const PokemonSearchHeader(),
+          Expanded(child: _buildList()),
+        ],
       ),
+    );
+  }
+
+  Widget _buildList() {
+    return BlocBuilder<PokemonListBloc, PokemonListState>(
+      builder: (context, state) {
+        if (state.items.isEmpty) {
+          return switch (state.status) {
+            PokemonListStatus.failure => ErrorView(
+              message: state.failure?.message ?? 'Something went wrong.',
+              onRetry: () => context.read<PokemonListBloc>().add(
+                const PokemonListStarted(),
+              ),
+            ),
+            PokemonListStatus.success => EmptyView(
+              message: state.filter.isEmpty
+                  ? 'No Pokémon found.'
+                  : 'No Pokémon match your search.',
+            ),
+            _ => const Center(child: CircularProgressIndicator()),
+          };
+        }
+
+        return RefreshIndicator(
+          onRefresh: _onRefresh,
+          child: CustomScrollView(
+            controller: _scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.all(12),
+                sliver: SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 220,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.78,
+                  ),
+                  itemCount: state.items.length,
+                  itemBuilder: (context, index) {
+                    final pokemon = state.items[index];
+                    return PokemonCard(
+                      pokemon: pokemon,
+                      onTap: () => context.push(
+                        AppRoutes.pokemonDetail(pokemon.id),
+                        extra: pokemon,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              SliverToBoxAdapter(child: _ListFooter(state: state)),
+            ],
+          ),
+        );
+      },
     );
   }
 }

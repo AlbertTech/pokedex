@@ -5,6 +5,7 @@ import 'package:pokedex/app/app.dart';
 import 'package:pokedex/app/di/injection.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
 
@@ -13,6 +14,7 @@ class _EmptyPokemonListRepository implements PokemonListRepository {
   Future<Either<Failure, PokemonPage>> getPage({
     required int offset,
     required int limit,
+    PokemonFilter filter = const PokemonFilter(),
   }) async => const Right(PokemonPage(items: [], hasMore: false));
 }
 
@@ -49,5 +51,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_appBarTitle('Favorites'), findsOneWidget);
+  });
+
+  testWidgets('says so when a search finds nothing', (tester) async {
+    await tester.pumpWidget(const PokedexApp());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'missingno');
+    // Let the search debounce run out.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No Pokémon match your search.'), findsOneWidget);
   });
 }

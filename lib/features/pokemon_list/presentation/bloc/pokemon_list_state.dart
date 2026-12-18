@@ -8,6 +8,7 @@ class PokemonListState extends Equatable {
     this.items = const [],
     this.hasMore = true,
     this.failure,
+    this.filter = const PokemonFilter(),
   });
 
   final PokemonListStatus status;
@@ -15,21 +16,26 @@ class PokemonListState extends Equatable {
   final bool hasMore;
   final Failure? failure;
 
+  /// The search the [items] belong to.
+  final PokemonFilter filter;
+
   /// [failure] is not carried over: it is cleared unless passed again.
   PokemonListState copyWith({
     PokemonListStatus? status,
     List<PokemonSummary>? items,
     bool? hasMore,
     Failure? failure,
+    PokemonFilter? filter,
   }) {
     return PokemonListState(
       status: status ?? this.status,
       items: items ?? this.items,
       hasMore: hasMore ?? this.hasMore,
       failure: failure,
+      filter: filter ?? this.filter,
     );
   }
 
   @override
-  List<Object?> get props => [status, items, hasMore, failure];
+  List<Object?> get props => [status, items, hasMore, failure, filter];
 }

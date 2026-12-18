@@ -24,5 +24,8 @@ abstract final class PokemonTypeColors {
     'fairy': Color(0xFFD685AD),
   };
 
+  /// The 18 types, in the usual Pokédex order.
+  static final List<String> types = _colors.keys.toList(growable: false);
+
   static Color of(String? type) => _colors[type] ?? _fallback;
 }

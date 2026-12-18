@@ -7,6 +7,7 @@ import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex/features/pokemon_list/data/models/pokemon_page_model.dart';
 import 'package:pokedex/features/pokemon_list/data/repositories/pokemon_list_repository_impl.dart';
+import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
 
@@ -110,5 +111,88 @@ void main() {
       result,
       const Right<Failure, PokemonPage>(PokemonPage(items: [], hasMore: false)),
     );
+  });
+
+  group('with a search filter', () {
+    const index = [
+      NamedResourceModel(
+        name: 'charmander',
+        url: 'https://pokeapi.co/api/v2/pokemon/4/',
+      ),
+      NamedResourceModel(
+        name: 'charmeleon',
+        url: 'https://pokeapi.co/api/v2/pokemon/5/',
+      ),
+      NamedResourceModel(
+        name: 'pikachu',
+        url: 'https://pokeapi.co/api/v2/pokemon/25/',
+      ),
+    ];
+
+    setUp(() {
+      when(() => remote.fetchIndex()).thenAnswer((_) async => index);
+      when(() => remote.fetchTypes(any())).thenAnswer((_) async => ['fire']);
+    });
+
+    test('pages the matches locally and fetches the name list once', () async {
+      const filter = PokemonFilter(query: 'char');
+
+      final first = await repository.getPage(
+        offset: 0,
+        limit: 1,
+        filter: filter,
+      );
+      final second = await repository.getPage(
+        offset: 1,
+        limit: 1,
+        filter: filter,
+      );
+
+      final firstPage = first.getOrElse((_) => throw StateError('Left'));
+      final secondPage = second.getOrElse((_) => throw StateError('Left'));
+      expect(firstPage.items.single.name, 'charmander');
+      expect(firstPage.hasMore, isTrue);
+      expect(secondPage.items.single.name, 'charmeleon');
+      expect(secondPage.hasMore, isFalse);
+      verify(() => remote.fetchIndex()).called(1);
+      verifyNever(
+        () => remote.fetchPage(
+          offset: any(named: 'offset'),
+          limit: any(named: 'limit'),
+        ),
+      );
+    });
+
+    test('filters by type and caches the type list', () async {
+      when(
+        () => remote.fetchTypeMemberIds('electric'),
+      ).thenAnswer((_) async => {25, 26});
+      const filter = PokemonFilter(type: 'electric');
+
+      await repository.getPage(offset: 0, limit: 20, filter: filter);
+      final result = await repository.getPage(
+        offset: 0,
+        limit: 20,
+        filter: filter,
+      );
+
+      final page = result.getOrElse((_) => throw StateError('Left'));
+      expect(page.items.map((item) => item.name), ['pikachu']);
+      verify(() => remote.fetchTypeMemberIds('electric')).called(1);
+    });
+
+    test('a network error on the name list becomes NetworkFailure', () async {
+      when(
+        () => remote.fetchIndex(),
+      ).thenThrow(dioError(DioExceptionType.connectionError));
+
+      final result = await repository.getPage(
+        offset: 0,
+        limit: 20,
+        filter: const PokemonFilter(query: 'pika'),
+      );
+
+      expect(result, const Left<Failure, PokemonPage>(NetworkFailure()));
+    });
   });
 }

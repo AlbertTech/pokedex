@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
 
@@ -11,5 +12,6 @@ class GetPokemonPage {
   Future<Either<Failure, PokemonPage>> call({
     required int offset,
     required int limit,
-  }) => _repository.getPage(offset: offset, limit: limit);
+    PokemonFilter filter = const PokemonFilter(),
+  }) => _repository.getPage(offset: offset, limit: limit, filter: filter);
 }
