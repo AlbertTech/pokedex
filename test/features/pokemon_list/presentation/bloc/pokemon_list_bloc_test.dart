@@ -5,9 +5,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
-import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
 import 'package:pokedex/features/pokemon_list/domain/usecases/get_pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/presentation/bloc/pokemon_list_bloc.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 class _MockGetPokemonPage extends Mock implements GetPokemonPage {}
 
@@ -81,6 +81,29 @@ void main() {
         PokemonListState(
           status: PokemonListStatus.failure,
           failure: NetworkFailure(),
+        ),
+      ],
+    );
+  });
+
+  group('offline', () {
+    blocTest<PokemonListBloc, PokemonListState>(
+      'marks the state offline when the page came from the device',
+      setUp: () => stubPage(
+        0,
+        const Right(
+          PokemonPage(items: [bulbasaur], hasMore: false, fromCache: true),
+        ),
+      ),
+      build: build,
+      act: (bloc) => bloc.add(const PokemonListStarted()),
+      expect: () => const [
+        PokemonListState(status: PokemonListStatus.loading),
+        PokemonListState(
+          status: PokemonListStatus.success,
+          items: [bulbasaur],
+          hasMore: false,
+          isOffline: true,
         ),
       ],
     );

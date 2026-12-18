@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:pokedex/app/app.dart';
 import 'package:pokedex/app/di/injection.dart';
+import 'package:pokedex/app/di/local_stores.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
+
+import 'helpers/in_memory_json_store.dart';
 
 class _EmptyPokemonListRepository implements PokemonListRepository {
   @override
@@ -22,8 +25,14 @@ Finder _appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
 void main() {
-  setUp(() async {
-    await configureDependencies();
+  setUp(() {
+    configureDependencies(
+      LocalStores(
+        favorites: InMemoryJsonStore(),
+        pokemonSummaries: InMemoryJsonStore(),
+        pokemonDetails: InMemoryJsonStore(),
+      ),
+    );
     sl
       ..unregister<PokemonListRepository>()
       ..registerLazySingleton<PokemonListRepository>(
@@ -51,6 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_appBarTitle('Favorites'), findsOneWidget);
+    expect(find.textContaining('No favorites yet.'), findsOneWidget);
   });
 
   testWidgets('says so when a search finds nothing', (tester) async {

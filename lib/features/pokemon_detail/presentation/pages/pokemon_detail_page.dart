@@ -8,10 +8,12 @@ import 'package:pokedex/core/utils/string_extensions.dart';
 import 'package:pokedex/core/widgets/empty_view.dart';
 import 'package:pokedex/core/widgets/error_view.dart';
 import 'package:pokedex/core/widgets/type_chip.dart';
+import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon_detail/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/cubit/pokemon_detail_cubit.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/widgets/evolution_chain_view.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/widgets/stat_bar.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 class PokemonDetailPage extends StatelessWidget {
   const PokemonDetailPage({
@@ -80,6 +82,10 @@ class _PokemonDetailView extends StatelessWidget {
                 backgroundColor: headerColor,
                 foregroundColor: Colors.white,
                 title: Text(detail?.displayName ?? previewName ?? ''),
+                actions: [
+                  if (detail != null)
+                    FavoriteButton(pokemon: _summaryOf(detail)),
+                ],
                 flexibleSpace: FlexibleSpaceBar(
                   background: _Header(
                     id: id,
@@ -287,3 +293,11 @@ class _SectionTitle extends StatelessWidget {
     );
   }
 }
+
+/// Favorites store the same light summary the list cards use.
+PokemonSummary _summaryOf(PokemonDetail detail) => PokemonSummary(
+  id: detail.id,
+  name: detail.name,
+  types: detail.types,
+  imageUrl: detail.imageUrl,
+);

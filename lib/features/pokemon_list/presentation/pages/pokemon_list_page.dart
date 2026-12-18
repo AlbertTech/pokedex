@@ -6,8 +6,8 @@ import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/widgets/empty_view.dart';
 import 'package:pokedex/core/widgets/error_view.dart';
 import 'package:pokedex/features/pokemon_list/presentation/bloc/pokemon_list_bloc.dart';
-import 'package:pokedex/features/pokemon_list/presentation/widgets/pokemon_card.dart';
 import 'package:pokedex/features/pokemon_list/presentation/widgets/pokemon_search_header.dart';
+import 'package:pokedex/shared/widgets/pokemon_card.dart';
 
 class PokemonListPage extends StatelessWidget {
   const PokemonListPage({super.key});
@@ -108,6 +108,8 @@ class _PokemonListViewState extends State<PokemonListView> {
             controller: _scrollController,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
+              if (state.isOffline)
+                const SliverToBoxAdapter(child: _OfflineBanner()),
               SliverPadding(
                 padding: const EdgeInsets.all(12),
                 sliver: SliverGrid.builder(
@@ -166,6 +168,40 @@ class _ListFooter extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       child: Center(child: child),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Icon(Icons.cloud_off, color: colors.onSecondaryContainer),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  "You're offline. Showing Pokémon saved on this device. "
+                  'Pull down to try again.',
+                  style: TextStyle(color: colors.onSecondaryContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

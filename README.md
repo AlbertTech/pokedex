@@ -11,7 +11,8 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 - ✅ Bottom navigation with state kept per tab
 - ✅ Detail screen: Hero animation, animated base stats, evolution chain (branching chains too)
 - ✅ Search by name or Pokédex number (debounced), plus a filter for each of the 18 types
-- ⏳ Favorites and offline cache (Hive)
+- ✅ Favorites saved on the device (heart on the detail screen, Favorites tab, newest first)
+- ✅ Offline mode: Pokémon and detail screens seen before still open without internet, with an offline banner
 - ⏳ Dashboard charts (fl_chart)
 - ⏳ Push (FCM) and scheduled local notifications with deep links
 - ⏳ Login demo with secure token storage and a refresh-token Dio interceptor
@@ -26,6 +27,7 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 | Networking | dio |
 | Errors | fpdart `Either<Failure, T>`; the UI never sees raw exceptions |
 | Routing | go_router (`StatefulShellRoute` for tabs) |
+| Local storage | Hive CE, behind a small `JsonStore` interface |
 | Images | cached_network_image |
 | Testing | flutter_test, bloc_test, mocktail |
 
@@ -34,14 +36,22 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 ```
 lib/
 ├── app/                  # app widget, DI setup, router and tab shell
-├── core/                 # shared: network, errors, theme, widgets, utils
+├── core/                 # network, errors, storage, theme, widgets, utils
+├── shared/               # PokemonSummary + card, used by the list and favorites
 └── features/
     ├── pokemon_list/
     │   ├── data/         # Dio data source, JSON models, repository implementation
     │   ├── domain/       # entities, repository contract, use case
     │   └── presentation/ # Bloc, page, widgets
-    └── pokemon_detail/   # same three layers, with a Cubit
+    ├── pokemon_detail/   # same three layers, with a Cubit
+    └── favorites/        # Hive-backed repository, app-wide Cubit
 ```
+
+## Offline and favorites
+
+- Every page of Pokémon and every detail screen loaded online is saved on the device. When the network fails, the repository returns the saved copy instead of an error, and the list shows an "offline" banner. Past the end of what was saved, the normal error and Retry button come back.
+- Favorites live only on the device, so they always work offline. One `FavoritesCubit` is provided above the router and follows the store, so the heart on the detail screen and the Favorites tab never disagree.
+- Repositories depend on a `JsonStore` interface, not on Hive. Tests use an in-memory store; the Hive version has its own test against a real temporary box.
 
 ## How it handles concurrency
 

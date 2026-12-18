@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:pokedex/core/utils/string_extensions.dart';
 
-/// What one card in the list needs. The full stats live in the detail
-/// feature, so the list stays light.
+/// What one Pokemon card needs. Shared by the list and favorites; the
+/// full stats live in the detail feature, so both stay light.
 class PokemonSummary extends Equatable {
   const PokemonSummary({
     required this.id,

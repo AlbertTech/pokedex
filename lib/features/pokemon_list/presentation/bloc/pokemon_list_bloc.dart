@@ -5,8 +5,8 @@ import 'package:pokedex/core/bloc/event_transformers.dart';
 import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
-import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
 import 'package:pokedex/features/pokemon_list/domain/usecases/get_pokemon_page.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 part 'pokemon_list_event.dart';
 part 'pokemon_list_state.dart';
@@ -89,6 +89,7 @@ class PokemonListBloc extends Bloc<PokemonListEvent, PokemonListState> {
           items: page.items,
           hasMore: page.hasMore,
           filter: filter,
+          isOffline: page.fromCache,
         ),
       ),
     );
@@ -120,6 +121,7 @@ class PokemonListBloc extends Bloc<PokemonListEvent, PokemonListState> {
           status: PokemonListStatus.success,
           items: [...state.items, ...page.items],
           hasMore: page.hasMore,
+          isOffline: page.fromCache,
         ),
       ),
     );

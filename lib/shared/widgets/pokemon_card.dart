@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:pokedex/core/theme/pokemon_type_colors.dart';
 import 'package:pokedex/core/widgets/type_chip.dart';
-import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 class PokemonCard extends StatelessWidget {
   const PokemonCard({required this.pokemon, this.onTap, super.key});

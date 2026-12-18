@@ -4,12 +4,15 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_list/data/datasources/pokemon_local_data_source.dart';
 import 'package:pokedex/features/pokemon_list/data/datasources/pokemon_remote_data_source.dart';
 import 'package:pokedex/features/pokemon_list/data/models/pokemon_page_model.dart';
 import 'package:pokedex/features/pokemon_list/data/repositories/pokemon_list_repository_impl.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
-import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
+
+import '../../../../helpers/in_memory_json_store.dart';
 
 class _MockRemote extends Mock implements PokemonRemoteDataSource {}
 
@@ -39,7 +42,10 @@ void main() {
 
   setUp(() {
     remote = _MockRemote();
-    repository = PokemonListRepositoryImpl(remote);
+    repository = PokemonListRepositoryImpl(
+      remote,
+      PokemonListLocalDataSource(InMemoryJsonStore()),
+    );
     when(
       () => remote.fetchPage(offset: 0, limit: 2),
     ).thenAnswer((_) async => pageModel);
@@ -191,6 +197,43 @@ void main() {
         limit: 20,
         filter: const PokemonFilter(query: 'pika'),
       );
+
+      expect(result, const Left<Failure, PokemonPage>(NetworkFailure()));
+    });
+  });
+
+  group('offline', () {
+    setUp(() {
+      when(() => remote.fetchTypes(1)).thenAnswer((_) async => ['grass']);
+      when(() => remote.fetchTypes(4)).thenAnswer((_) async => ['fire']);
+    });
+
+    void goOffline() => when(
+      () => remote.fetchPage(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenThrow(dioError(DioExceptionType.connectionError));
+
+    test('serves the Pokemon saved on an earlier visit', () async {
+      final online = await repository.getPage(offset: 0, limit: 2);
+      goOffline();
+
+      final offline = await repository.getPage(offset: 0, limit: 2);
+
+      final onlinePage = online.getOrElse((_) => throw StateError('Left'));
+      final offlinePage = offline.getOrElse((_) => throw StateError('Left'));
+      expect(onlinePage.fromCache, isFalse);
+      expect(offlinePage.fromCache, isTrue);
+      expect(offlinePage.items, onlinePage.items);
+      expect(offlinePage.hasMore, isFalse);
+    });
+
+    test('past the end of what was saved, returns the failure', () async {
+      await repository.getPage(offset: 0, limit: 2);
+      goOffline();
+
+      final result = await repository.getPage(offset: 2, limit: 2);
 
       expect(result, const Left<Failure, PokemonPage>(NetworkFailure()));
     });

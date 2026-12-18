@@ -3,15 +3,17 @@ import 'package:fpdart/fpdart.dart';
 import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/error/dio_error_mapper.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_detail/data/datasources/pokemon_detail_local_data_source.dart';
 import 'package:pokedex/features/pokemon_detail/data/datasources/pokemon_detail_remote_data_source.dart';
 import 'package:pokedex/features/pokemon_detail/data/models/pokemon_model.dart';
 import 'package:pokedex/features/pokemon_detail/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon_detail/domain/repositories/pokemon_detail_repository.dart';
 
 class PokemonDetailRepositoryImpl implements PokemonDetailRepository {
-  const PokemonDetailRepositoryImpl(this._remote);
+  const PokemonDetailRepositoryImpl(this._remote, this._local);
 
   final PokemonDetailRemoteDataSource _remote;
+  final PokemonDetailLocalDataSource _local;
 
   @override
   Future<Either<Failure, PokemonDetail>> getDetail(int id) async {
@@ -28,23 +30,26 @@ class PokemonDetailRepositoryImpl implements PokemonDetailRepository {
           ? const <EvolutionStage>[]
           : await _evolutionOrEmpty(chainUrl);
 
-      return Right(
-        PokemonDetail(
-          id: pokemon.id,
-          name: pokemon.name,
-          imageUrl: ApiConstants.artworkUrl(pokemon.id),
-          types: pokemon.types,
-          heightMeters: pokemon.height / 10,
-          weightKg: pokemon.weight / 10,
-          stats: pokemon.stats,
-          abilities: pokemon.abilities,
-          evolution: evolution,
-          genus: species?.genus,
-          flavorText: species?.flavorText,
-        ),
+      final detail = PokemonDetail(
+        id: pokemon.id,
+        name: pokemon.name,
+        imageUrl: ApiConstants.artworkUrl(pokemon.id),
+        types: pokemon.types,
+        heightMeters: pokemon.height / 10,
+        weightKg: pokemon.weight / 10,
+        stats: pokemon.stats,
+        abilities: pokemon.abilities,
+        evolution: evolution,
+        genus: species?.genus,
+        flavorText: species?.flavorText,
       );
+      await _saveForOffline(detail);
+      return Right(detail);
     } on DioException catch (exception) {
-      return Left(mapDioException(exception));
+      // Offline (or the server is down): show the copy saved on an
+      // earlier visit, if there is one.
+      final saved = _readSaved(id);
+      return saved == null ? Left(mapDioException(exception)) : Right(saved);
     } catch (_) {
       return const Left(UnknownFailure());
     }
@@ -65,6 +70,23 @@ class PokemonDetailRepositoryImpl implements PokemonDetailRepository {
       return await _remote.fetchEvolutionChain(url);
     } catch (_) {
       return const [];
+    }
+  }
+
+  /// Saving is a bonus: a storage error must never fail an online load.
+  Future<void> _saveForOffline(PokemonDetail detail) async {
+    try {
+      await _local.save(detail);
+    } catch (_) {
+      // Ignored on purpose.
+    }
+  }
+
+  PokemonDetail? _readSaved(int id) {
+    try {
+      return _local.read(id);
+    } catch (_) {
+      return null;
     }
   }
 }

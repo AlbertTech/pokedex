@@ -3,10 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/pokemon_detail/data/datasources/pokemon_detail_local_data_source.dart';
 import 'package:pokedex/features/pokemon_detail/data/datasources/pokemon_detail_remote_data_source.dart';
 import 'package:pokedex/features/pokemon_detail/data/models/pokemon_model.dart';
 import 'package:pokedex/features/pokemon_detail/data/repositories/pokemon_detail_repository_impl.dart';
 import 'package:pokedex/features/pokemon_detail/domain/entities/pokemon_detail.dart';
+
+import '../../../../helpers/in_memory_json_store.dart';
 
 class _MockRemote extends Mock implements PokemonDetailRemoteDataSource {}
 
@@ -40,7 +43,10 @@ void main() {
 
   setUp(() {
     remote = _MockRemote();
-    repository = PokemonDetailRepositoryImpl(remote);
+    repository = PokemonDetailRepositoryImpl(
+      remote,
+      PokemonDetailLocalDataSource(InMemoryJsonStore()),
+    );
     when(() => remote.fetchPokemon(1)).thenAnswer((_) async => pokemon);
     when(() => remote.fetchSpecies(1)).thenAnswer((_) async => species);
     when(
@@ -94,5 +100,16 @@ void main() {
     final result = await repository.getDetail(1);
 
     expect(result.getLeft().toNullable(), const NetworkFailure());
+  });
+
+  test('offline, returns the copy saved on an earlier visit', () async {
+    final online = detailOf(await repository.getDetail(1));
+    when(
+      () => remote.fetchPokemon(1),
+    ).thenThrow(dioError(DioExceptionType.connectionError));
+
+    final offline = detailOf(await repository.getDetail(1));
+
+    expect(offline, online);
   });
 }

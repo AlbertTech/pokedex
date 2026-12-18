@@ -3,9 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:pokedex/app/router/app_shell.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/widgets/placeholder_page.dart';
+import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/pages/pokemon_detail_page.dart';
-import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_summary.dart';
 import 'package:pokedex/features/pokemon_list/presentation/pages/pokemon_list_page.dart';
+import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 abstract final class AppRouter {
   static GoRouter create() {
@@ -23,24 +24,7 @@ abstract final class AppRouter {
                 GoRoute(
                   path: AppRoutes.pokedex,
                   builder: (context, state) => const PokemonListPage(),
-                  routes: [
-                    GoRoute(
-                      path: 'pokemon/:id',
-                      builder: (context, state) {
-                        // The list passes its summary so the detail page can
-                        // show the name and image (and run the Hero
-                        // animation) before its own data arrives.
-                        final preview = state.extra is PokemonSummary
-                            ? state.extra! as PokemonSummary
-                            : null;
-                        return PokemonDetailPage(
-                          id: int.tryParse(state.pathParameters['id'] ?? ''),
-                          previewName: preview?.displayName,
-                          previewImageUrl: preview?.imageUrl,
-                        );
-                      },
-                    ),
-                  ],
+                  routes: [_detailRoute()],
                 ),
               ],
             ),
@@ -48,11 +32,8 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.favorites,
-                  builder: (context, state) => const PlaceholderPage(
-                    title: 'Favorites',
-                    icon: Icons.favorite,
-                    comingIn: 'Coming soon',
-                  ),
+                  builder: (context, state) => const FavoritesPage(),
+                  routes: [_detailRoute()],
                 ),
               ],
             ),
@@ -83,6 +64,26 @@ abstract final class AppRouter {
           ],
         ),
       ],
+    );
+  }
+
+  /// The detail screen, nested under each tab that can open it.
+  static GoRoute _detailRoute() {
+    return GoRoute(
+      path: 'pokemon/:id',
+      builder: (context, state) {
+        // The card passes its summary so the detail page can show the
+        // name and image (and run the Hero animation) before its own
+        // data arrives.
+        final preview = state.extra is PokemonSummary
+            ? state.extra! as PokemonSummary
+            : null;
+        return PokemonDetailPage(
+          id: int.tryParse(state.pathParameters['id'] ?? ''),
+          previewName: preview?.displayName,
+          previewImageUrl: preview?.imageUrl,
+        );
+      },
     );
   }
 }
