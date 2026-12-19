@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Release builds need this to reach PokéAPI (debug builds get it
+         from the debug manifest). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Scheduled reminders survive a phone restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
