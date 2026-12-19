@@ -6,7 +6,13 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 
 **[⬇ Download the Android APK](https://github.com/AlbertTech/pokedex/releases/latest)**
 
-<!-- screenshots -->
+<p align="center">
+  <img src="docs/screenshots/list.png" width="250" alt="Pokémon list with type chips">
+  &nbsp;
+  <img src="docs/screenshots/detail.png" width="250" alt="Charizard detail screen with base stats and evolution chain">
+  &nbsp;
+  <img src="docs/screenshots/favorites.png" width="250" alt="Favorites tab">
+</p>
 
 ## Features
 
