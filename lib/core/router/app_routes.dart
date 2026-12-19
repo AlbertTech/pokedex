@@ -4,6 +4,9 @@ abstract final class AppRoutes {
   static const dashboard = '/dashboard';
   static const settings = '/settings';
 
+  /// Full screen, above the tabs.
+  static const signIn = '/sign-in';
+
   /// Detail screen opened from the Pokédex tab.
   static String pokemonDetail(int id) => '$pokedex/pokemon/$id';
 

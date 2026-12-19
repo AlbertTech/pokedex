@@ -6,6 +6,7 @@ import 'package:pokedex/app/di/injection.dart';
 import 'package:pokedex/app/di/local_stores.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/auth/data/datasources/session_storage.dart';
 import 'package:pokedex/features/dashboard/domain/entities/team_stats.dart';
 import 'package:pokedex/features/dashboard/domain/entities/type_count.dart';
 import 'package:pokedex/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -14,6 +15,7 @@ import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart'
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
 
 import 'helpers/in_memory_json_store.dart';
+import 'helpers/in_memory_session_storage.dart';
 
 class _EmptyPokemonListRepository implements PokemonListRepository {
   @override
@@ -48,6 +50,8 @@ void main() {
       ),
     );
     sl
+      ..unregister<SessionStorage>()
+      ..registerLazySingleton<SessionStorage>(InMemorySessionStorage.new)
       ..unregister<DashboardRepository>()
       ..registerLazySingleton<DashboardRepository>(_FakeDashboardRepository.new)
       ..unregister<PokemonListRepository>()
@@ -119,5 +123,20 @@ void main() {
       find.text('Tap the heart on a Pokémon to add it to your team.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('sign-in checks for empty fields', (tester) async {
+    await tester.pumpWidget(const PokedexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter your username.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
   });
 }

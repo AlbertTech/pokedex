@@ -15,8 +15,8 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 - ✅ Offline mode: Pokémon and detail screens seen before still open without internet, with an offline banner
 - ✅ Dashboard with charts (fl_chart): your team by type, your team's average stats, and all Pokémon by type
 - ✅ Settings: light / dark / system theme (remembered), and a button to clear offline data
+- ✅ Optional demo sign-in (DummyJSON auth API): tokens in Keystore / Keychain, automatic token refresh, session restored on app start
 - ⏳ Push (FCM) and scheduled local notifications with deep links
-- ⏳ Login demo with secure token storage and a refresh-token Dio interceptor
 
 ## Tech stack
 
@@ -29,6 +29,7 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 | Errors | fpdart `Either<Failure, T>`; the UI never sees raw exceptions |
 | Routing | go_router (`StatefulShellRoute` for tabs) |
 | Local storage | Hive CE, behind a small `JsonStore` interface |
+| Secure storage | flutter_secure_storage (Keystore / Keychain) for tokens |
 | Charts | fl_chart |
 | Images | cached_network_image |
 | Testing | flutter_test, bloc_test, mocktail |
@@ -48,6 +49,7 @@ lib/
     ├── pokemon_detail/   # same three layers, with a Cubit
     ├── favorites/        # Hive-backed repository, app-wide Cubit
     ├── dashboard/        # charts; reuses the detail repository for team stats
+    ├── auth/             # demo sign-in, secure session, token refresh interceptor
     └── settings/         # theme and offline data
 ```
 
@@ -56,6 +58,16 @@ lib/
 - Every page of Pokémon and every detail screen loaded online is saved on the device. When the network fails, the repository returns the saved copy instead of an error, and the list shows an "offline" banner. Past the end of what was saved, the normal error and Retry button come back.
 - Favorites live only on the device, so they always work offline. One `FavoritesCubit` is provided above the router and follows the store, so the heart on the detail screen and the Favorites tab never disagree.
 - Repositories depend on a `JsonStore` interface, not on Hive. Tests use an in-memory store; the Hive version has its own test against a real temporary box.
+
+## Sign-in and token refresh
+
+PokéAPI has no accounts, so the optional sign-in uses [DummyJSON](https://dummyjson.com/docs/auth)'s auth API (demo account `emilys` / `emilyspass`). Access tokens are requested with a 1-minute lifetime on purpose, so the refresh path runs often.
+
+- Tokens are saved with flutter_secure_storage, never in Hive or shared preferences.
+- An `AuthInterceptor` adds the token to each request. On a 401 it refreshes the token and retries the request once.
+- **Single-flight refresh:** if several requests get a 401 at the same time, they all wait for one shared refresh call instead of each starting their own.
+- Refresh and retries go through a client without the interceptor, so a failing refresh can't loop. If the refresh fails, the session is cleared and the user is signed out.
+- On app start the saved user shows at once, then the profile is checked in the background; offline, the user stays signed in.
 
 ## How it handles concurrency
 

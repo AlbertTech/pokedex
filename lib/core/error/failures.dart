@@ -28,6 +28,20 @@ final class ServerFailure extends Failure {
   List<Object?> get props => [message, statusCode];
 }
 
+/// Sign-in was refused: wrong username or password.
+final class InvalidCredentialsFailure extends Failure {
+  const InvalidCredentialsFailure([
+    super.message = 'Wrong username or password.',
+  ]);
+}
+
+/// The session ended and could not be refreshed; the user must sign in again.
+final class SessionExpiredFailure extends Failure {
+  const SessionExpiredFailure([
+    super.message = 'Your session ended. Please sign in again.',
+  ]);
+}
+
 final class UnknownFailure extends Failure {
   const UnknownFailure([super.message = 'Something went wrong.']);
 }

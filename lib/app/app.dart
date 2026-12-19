@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/theme/app_theme.dart';
+import 'package:pokedex/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:pokedex/features/favorites/presentation/cubit/favorites_cubit.dart';
 import 'package:pokedex/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:pokedex/features/settings/presentation/cubit/settings_cubit.dart';
@@ -19,6 +20,7 @@ class PokedexApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => sl<FavoritesCubit>()),
         BlocProvider(create: (_) => sl<SettingsCubit>()),
+        BlocProvider(create: (_) => sl<AuthCubit>()..restore()),
       ],
       // Rebuilds only when the theme changes, not when the offline count does.
       child: BlocSelector<SettingsCubit, SettingsState, AppThemeMode>(

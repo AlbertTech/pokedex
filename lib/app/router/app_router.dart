@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:pokedex/app/router/app_shell.dart';
 import 'package:pokedex/core/router/app_routes.dart';
+import 'package:pokedex/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:pokedex/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/pages/pokemon_detail_page.dart';
@@ -13,6 +14,11 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: AppRoutes.pokedex,
       routes: [
+        // Outside the tabs, so it covers the bottom navigation.
+        GoRoute(
+          path: AppRoutes.signIn,
+          builder: (context, state) => const SignInPage(),
+        ),
         // One branch per tab. indexedStack keeps each tab's state and
         // scroll position when the user switches tabs.
         StatefulShellRoute.indexedStack(
