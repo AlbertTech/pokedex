@@ -15,8 +15,9 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 - ✅ Offline mode: Pokémon and detail screens seen before still open without internet, with an offline banner
 - ✅ Dashboard with charts (fl_chart): your team by type, your team's average stats, and all Pokémon by type
 - ✅ Settings: light / dark / system theme (remembered), and a button to clear offline data
+- ✅ "Pokémon of the day" daily notification at a time you pick; tapping it opens that Pokémon (deep link)
+- ✅ Deep links: `pokedex://app/pokedex/pokemon/25` opens Pikachu's page
 - ✅ Optional demo sign-in (DummyJSON auth API): tokens in Keystore / Keychain, automatic token refresh, session restored on app start
-- ⏳ Push (FCM) and scheduled local notifications with deep links
 
 ## Tech stack
 
@@ -29,6 +30,7 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 | Errors | fpdart `Either<Failure, T>`; the UI never sees raw exceptions |
 | Routing | go_router (`StatefulShellRoute` for tabs) |
 | Local storage | Hive CE, behind a small `JsonStore` interface |
+| Notifications | flutter_local_notifications (scheduled, with deep-link payloads) |
 | Secure storage | flutter_secure_storage (Keystore / Keychain) for tokens |
 | Charts | fl_chart |
 | Images | cached_network_image |
@@ -50,6 +52,7 @@ lib/
     ├── favorites/        # Hive-backed repository, app-wide Cubit
     ├── dashboard/        # charts; reuses the detail repository for team stats
     ├── auth/             # demo sign-in, secure session, token refresh interceptor
+    ├── daily_pokemon/    # scheduled notifications that deep-link into the app
     └── settings/         # theme and offline data
 ```
 
@@ -68,6 +71,19 @@ PokéAPI has no accounts, so the optional sign-in uses [DummyJSON](https://dummy
 - **Single-flight refresh:** if several requests get a 401 at the same time, they all wait for one shared refresh call instead of each starting their own.
 - Refresh and retries go through a client without the interceptor, so a failing refresh can't loop. If the refresh fails, the session is cleared and the user is signed out.
 - On app start the saved user shows at once, then the profile is checked in the background; offline, the user stays signed in.
+
+## Notifications and deep links
+
+- **Pokémon of the day:** turn it on in Settings and pick a time. The app schedules the next 7 days at once and tops the schedule up every time it starts, so it keeps going without a server. Reminders survive a phone restart.
+- **Which Pokémon:** a pure function of the date, so it's the same for everyone on a given day and doesn't repeat until all 1,025 have come up. The scheduling logic is plain Dart and fully unit tested.
+- **Permission** is asked only when the user turns the reminder on (Android 13+ and iOS), and the screen explains if notifications are blocked.
+- **Deep links:** tapping a notification opens that Pokémon whether the app was running or not. The same route works from outside the app:
+
+  ```bash
+  adb shell am start -a android.intent.action.VIEW -d "pokedex://app/pokedex/pokemon/25"
+  ```
+
+- Links are checked against an allow-list (`/pokedex/pokemon/<number>`) before navigating, so a notification payload can't open arbitrary screens.
 
 ## How it handles concurrency
 

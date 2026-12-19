@@ -6,6 +6,7 @@ import 'package:pokedex/core/constants/api_constants.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/network/dio_client.dart';
 import 'package:pokedex/features/auth/auth_injection.dart';
+import 'package:pokedex/features/daily_pokemon/daily_pokemon_injection.dart';
 import 'package:pokedex/features/dashboard/dashboard_injection.dart';
 import 'package:pokedex/features/favorites/favorites_injection.dart';
 import 'package:pokedex/features/pokemon_detail/pokemon_detail_injection.dart';
@@ -28,6 +29,7 @@ void configureDependencies(LocalStores stores) {
   registerFavoritesDependencies(sl, store: stores.favorites);
   registerDashboardDependencies(sl);
   registerAuthDependencies(sl);
+  registerDailyPokemonDependencies(sl, settings: stores.settings);
   registerSettingsDependencies(
     sl,
     settings: stores.settings,

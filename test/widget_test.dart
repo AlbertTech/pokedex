@@ -7,6 +7,7 @@ import 'package:pokedex/app/di/local_stores.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
 import 'package:pokedex/features/auth/data/datasources/session_storage.dart';
+import 'package:pokedex/features/daily_pokemon/data/services/notification_service.dart';
 import 'package:pokedex/features/dashboard/domain/entities/team_stats.dart';
 import 'package:pokedex/features/dashboard/domain/entities/type_count.dart';
 import 'package:pokedex/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -14,6 +15,7 @@ import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dar
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
 
+import 'helpers/fake_notification_service.dart';
 import 'helpers/in_memory_json_store.dart';
 import 'helpers/in_memory_session_storage.dart';
 
@@ -50,6 +52,8 @@ void main() {
       ),
     );
     sl
+      ..unregister<NotificationService>()
+      ..registerLazySingleton<NotificationService>(FakeNotificationService.new)
       ..unregister<SessionStorage>()
       ..registerLazySingleton<SessionStorage>(InMemorySessionStorage.new)
       ..unregister<DashboardRepository>()
@@ -138,5 +142,16 @@ void main() {
 
     expect(find.text('Enter your username.'), findsOneWidget);
     expect(find.text('Enter your password.'), findsOneWidget);
+  });
+
+  testWidgets('settings offers the daily Pokémon reminder', (tester) async {
+    await tester.pumpWidget(const PokedexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pokémon of the day'), findsOneWidget);
+    expect(find.text('Send a test notification'), findsOneWidget);
   });
 }

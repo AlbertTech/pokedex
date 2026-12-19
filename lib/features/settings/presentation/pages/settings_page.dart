@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokedex/features/auth/presentation/widgets/account_tile.dart';
+import 'package:pokedex/features/daily_pokemon/presentation/widgets/daily_pokemon_settings.dart';
 import 'package:pokedex/features/settings/domain/entities/app_theme_mode.dart';
 import 'package:pokedex/features/settings/presentation/cubit/settings_cubit.dart';
 
@@ -17,6 +18,8 @@ class SettingsPage extends StatelessWidget {
         children: [
           const _SectionTitle('Trainer account'),
           const AccountTile(),
+          const _SectionTitle('Notifications'),
+          const DailyPokemonSettings(),
           const _SectionTitle('Appearance'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
