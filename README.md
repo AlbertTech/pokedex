@@ -1,23 +1,26 @@
 # Pokédex (Flutter)
 
-A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to show production-style Flutter: Clean Architecture, BLoC, dependency injection, typed error handling and tests.
+[![CI](https://github.com/AlbertTech/pokedex/actions/workflows/ci.yml/badge.svg)](https://github.com/AlbertTech/pokedex/actions/workflows/ci.yml)
 
-> 🚧 Work in progress. Features are added one at a time; see the roadmap below.
+A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to show production-style Flutter: Clean Architecture, BLoC, offline support, secure sign-in, notifications with deep links, and 120+ tests.
+
+**[⬇ Download the Android APK](https://github.com/AlbertTech/pokedex/releases/latest)**
+
+<!-- screenshots -->
 
 ## Features
 
-- ✅ Pokémon list with infinite scroll (20 per page), pull to refresh, loading / error / retry states
-- ✅ Type chips colored by Pokémon type, cached artwork
-- ✅ Bottom navigation with state kept per tab
-- ✅ Detail screen: Hero animation, animated base stats, evolution chain (branching chains too)
-- ✅ Search by name or Pokédex number (debounced), plus a filter for each of the 18 types
-- ✅ Favorites saved on the device (heart on the detail screen, Favorites tab, newest first)
-- ✅ Offline mode: Pokémon and detail screens seen before still open without internet, with an offline banner
-- ✅ Dashboard with charts (fl_chart): your team by type, your team's average stats, and all Pokémon by type
-- ✅ Settings: light / dark / system theme (remembered), and a button to clear offline data
-- ✅ "Pokémon of the day" daily notification at a time you pick; tapping it opens that Pokémon (deep link)
-- ✅ Deep links: `pokedex://app/pokedex/pokemon/25` opens Pikachu's page
-- ✅ Optional demo sign-in (DummyJSON auth API): tokens in Keystore / Keychain, automatic token refresh, session restored on app start
+- **Pokémon list** with infinite scroll, pull to refresh, and loading / empty / error / retry states
+- **Search** by name or Pokédex number (debounced), plus a filter for each of the 18 types
+- **Detail screen** with a Hero animation, animated base stats and the evolution chain (branching chains too)
+- **Favorites** saved on the device, with their own tab
+- **Offline mode:** Pokémon and detail screens seen before still open without internet, with an offline banner
+- **Dashboard** with charts (fl_chart): your team by type, your team's average stats, and all Pokémon by type
+- **Pokémon of the day:** a daily notification at a time you pick; tapping it opens that Pokémon
+- **Deep links:** `pokedex://app/pokedex/pokemon/25` opens Pikachu's page
+- **Optional demo sign-in:** tokens in Keystore / Keychain, automatic token refresh, session restored on app start
+- **Settings:** light / dark / system theme (remembered), clear offline data
+- Bottom navigation that keeps each tab's state and scroll position
 
 ## Tech stack
 
@@ -35,6 +38,21 @@ A Pokédex app built on the free [PokéAPI](https://pokeapi.co/), written to sho
 | Charts | fl_chart |
 | Images | cached_network_image |
 | Testing | flutter_test, bloc_test, mocktail |
+| CI | GitHub Actions: analyze and test on every push |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[Page / Widgets] --> B[Bloc / Cubit]
+  B --> UC[Use case]
+  UC --> R[Repository contract]
+  RI[Repository implementation] -. implements .-> R
+  RI --> RDS[Remote data source<br/>Dio]
+  RI --> LDS[Local data source<br/>Hive / secure storage]
+```
+
+The domain layer has no Flutter, Dio or Hive imports. Repositories turn every error into a typed `Failure`, so a Bloc only ever handles success or a known failure. Each feature registers its own dependencies; only the `app` layer knows about all of them.
 
 ## Project structure
 
@@ -95,6 +113,8 @@ PokéAPI has no accounts, so the optional sign-in uses [DummyJSON](https://dummy
 
 ## Run it
 
+Requires Flutter 3.44 or newer.
+
 ```bash
 flutter pub get
 flutter run
@@ -107,4 +127,8 @@ flutter analyze
 flutter test
 ```
 
-Repositories, Blocs and JSON parsing are covered by unit tests; the app shell has widget tests.
+Repositories, Blocs, Cubits, the token-refresh interceptor, JSON parsing, local storage and the reminder scheduling are covered by unit tests; the app shell, search, sign-in, dashboard and settings have widget tests. CI runs the analyzer and every test on each push.
+
+---
+
+Pokémon data from [PokéAPI](https://pokeapi.co/). Pokémon and Pokémon character names are trademarks of Nintendo, Creatures and Game Freak. This is a non-commercial portfolio project.
