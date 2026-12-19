@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex/core/constants/pokemon_types.dart';
 
 abstract final class PokemonTypeColors {
   static const _fallback = Color(0xFF9E9E9E);
@@ -25,7 +26,7 @@ abstract final class PokemonTypeColors {
   };
 
   /// The 18 types, in the usual Pokédex order.
-  static final List<String> types = _colors.keys.toList(growable: false);
+  static const List<String> types = PokemonTypes.all;
 
   static Color of(String? type) => _colors[type] ?? _fallback;
 }

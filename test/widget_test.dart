@@ -6,6 +6,9 @@ import 'package:pokedex/app/di/injection.dart';
 import 'package:pokedex/app/di/local_stores.dart';
 import 'package:pokedex/core/di/service_locator.dart';
 import 'package:pokedex/core/error/failures.dart';
+import 'package:pokedex/features/dashboard/domain/entities/team_stats.dart';
+import 'package:pokedex/features/dashboard/domain/entities/type_count.dart';
+import 'package:pokedex/features/dashboard/domain/repositories/dashboard_repository.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_filter.dart';
 import 'package:pokedex/features/pokemon_list/domain/entities/pokemon_page.dart';
 import 'package:pokedex/features/pokemon_list/domain/repositories/pokemon_list_repository.dart';
@@ -21,6 +24,16 @@ class _EmptyPokemonListRepository implements PokemonListRepository {
   }) async => const Right(PokemonPage(items: [], hasMore: false));
 }
 
+class _FakeDashboardRepository implements DashboardRepository {
+  @override
+  Future<Either<Failure, List<TypeCount>>> getTypeCounts() async =>
+      const Right([TypeCount(type: 'water', count: 150)]);
+
+  @override
+  Future<Either<Failure, TeamStats>> getTeamStats(List<int> ids) async =>
+      const Right(TeamStats());
+}
+
 Finder _appBarTitle(String text) =>
     find.descendant(of: find.byType(AppBar), matching: find.text(text));
 
@@ -31,9 +44,12 @@ void main() {
         favorites: InMemoryJsonStore(),
         pokemonSummaries: InMemoryJsonStore(),
         pokemonDetails: InMemoryJsonStore(),
+        settings: InMemoryJsonStore(),
       ),
     );
     sl
+      ..unregister<DashboardRepository>()
+      ..registerLazySingleton<DashboardRepository>(_FakeDashboardRepository.new)
       ..unregister<PokemonListRepository>()
       ..registerLazySingleton<PokemonListRepository>(
         _EmptyPokemonListRepository.new,
@@ -73,5 +89,35 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No Pokémon match your search.'), findsOneWidget);
+  });
+
+  testWidgets('the theme setting changes the app theme', (tester) async {
+    await tester.pumpWidget(const PokedexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('the dashboard asks for favorites when there are none', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const PokedexApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(_appBarTitle('Dashboard'), findsOneWidget);
+    expect(find.text('0/18'), findsOneWidget);
+    expect(
+      find.text('Tap the heart on a Pokémon to add it to your team.'),
+      findsOneWidget,
+    );
   });
 }

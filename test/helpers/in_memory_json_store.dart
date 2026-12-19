@@ -41,5 +41,14 @@ class InMemoryJsonStore implements JsonStore {
   }
 
   @override
+  Future<void> clear() async {
+    _values.clear();
+    _changes.add(null);
+  }
+
+  @override
+  int get length => _values.length;
+
+  @override
   Stream<void> get changes => _changes.stream;
 }

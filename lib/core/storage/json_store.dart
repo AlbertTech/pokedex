@@ -18,6 +18,11 @@ abstract interface class JsonStore {
 
   Future<void> delete(String key);
 
+  /// Deletes everything in this store.
+  Future<void> clear();
+
+  int get length;
+
   /// Fires after every write or delete.
   Stream<void> get changes;
 }
@@ -49,6 +54,12 @@ class HiveJsonStore implements JsonStore {
 
   @override
   Future<void> delete(String key) => _box.delete(key);
+
+  @override
+  Future<void> clear() => _box.clear();
+
+  @override
+  int get length => _box.length;
 
   @override
   Stream<void> get changes => _box.watch().map<void>((_) {});

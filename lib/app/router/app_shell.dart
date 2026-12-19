@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Bottom navigation around the four tab branches.
+/// Bottom navigation around the tab branches.
 class AppShell extends StatelessWidget {
   const AppShell({required this.navigationShell, super.key});
 

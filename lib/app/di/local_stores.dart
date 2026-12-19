@@ -8,6 +8,7 @@ class LocalStores {
     required this.favorites,
     required this.pokemonSummaries,
     required this.pokemonDetails,
+    required this.settings,
   });
 
   /// The Pokemon the user saved.
@@ -19,6 +20,9 @@ class LocalStores {
   /// Every detail screen opened online.
   final JsonStore pokemonDetails;
 
+  /// App preferences, such as the theme.
+  final JsonStore settings;
+
   /// Opens the Hive boxes. Called once in main(), before runApp.
   static Future<LocalStores> openHive() async {
     final directory = await getApplicationDocumentsDirectory();
@@ -28,12 +32,14 @@ class LocalStores {
       Hive.openBox<String>('favorites'),
       Hive.openBox<String>('pokemon_summaries'),
       Hive.openBox<String>('pokemon_details'),
+      Hive.openBox<String>('settings'),
     ]);
 
     return LocalStores(
       favorites: HiveJsonStore(boxes[0]),
       pokemonSummaries: HiveJsonStore(boxes[1]),
       pokemonDetails: HiveJsonStore(boxes[2]),
+      settings: HiveJsonStore(boxes[3]),
     );
   }
 }

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pokedex/app/router/app_shell.dart';
 import 'package:pokedex/core/router/app_routes.dart';
-import 'package:pokedex/core/widgets/placeholder_page.dart';
+import 'package:pokedex/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:pokedex/features/favorites/presentation/pages/favorites_page.dart';
 import 'package:pokedex/features/pokemon_detail/presentation/pages/pokemon_detail_page.dart';
 import 'package:pokedex/features/pokemon_list/presentation/pages/pokemon_list_page.dart';
+import 'package:pokedex/features/settings/presentation/pages/settings_page.dart';
 import 'package:pokedex/shared/domain/pokemon_summary.dart';
 
 abstract final class AppRouter {
@@ -41,11 +41,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.dashboard,
-                  builder: (context, state) => const PlaceholderPage(
-                    title: 'Dashboard',
-                    icon: Icons.insights,
-                    comingIn: 'Coming soon',
-                  ),
+                  builder: (context, state) => const DashboardPage(),
                 ),
               ],
             ),
@@ -53,11 +49,7 @@ abstract final class AppRouter {
               routes: [
                 GoRoute(
                   path: AppRoutes.settings,
-                  builder: (context, state) => const PlaceholderPage(
-                    title: 'Settings',
-                    icon: Icons.settings,
-                    comingIn: 'Coming soon',
-                  ),
+                  builder: (context, state) => const SettingsPage(),
                 ),
               ],
             ),

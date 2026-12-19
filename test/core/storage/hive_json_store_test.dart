@@ -47,6 +47,19 @@ void main() {
     );
   });
 
+  test('clear deletes everything and length counts entries', () async {
+    await store.writeAll({
+      '1': {'name': 'bulbasaur'},
+      '4': {'name': 'charmander'},
+    });
+    expect(store.length, 2);
+
+    await store.clear();
+
+    expect(store.length, 0);
+    expect(store.readAll(), isEmpty);
+  });
+
   test('changes fires after a write', () async {
     final changed = expectLater(store.changes, emits(anything));
 
